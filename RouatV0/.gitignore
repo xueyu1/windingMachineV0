@@ -1,0 +1,35 @@
+# Keil MDK build output
+/MDK-ARM/RoatV0/
+/MDK-ARM/RoatV0Obj/
+*.axf
+*.bin
+*.crf
+*.d
+*.dep
+*.elf
+*.hex
+*.htm
+*.lnp
+*.lst
+*.map
+*.o
+*.sct
+*.Bak
+
+# Keil/J-Link user-specific and runtime files
+*.uvguix.*
+JLinkLog.txt
+/MDK-ARM/.vscode/
+
+# Local agent/tool state and temporary artifacts
+/.agents/
+/.codex/
+/tmp_pdf_text.txt
+
+# Common editor and operating-system files
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+*.bak
+*~

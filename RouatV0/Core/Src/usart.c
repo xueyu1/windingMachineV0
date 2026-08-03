@@ -146,7 +146,7 @@ void HandleUSART2Byte(uint16_t pp)
 													  }	
 												}										
 									  }					
-					      else if(g_USART2_Info.streams[1] == 6)
+					      else if((g_USART2_Info.streams[1] == 6) || (g_USART2_Info.streams[1] == 16))
 									{
 										g_USART2_Info.streams[g_USART2_Info.Indx] = pp;
 										g_USART2_Info.Indx ++ ;	

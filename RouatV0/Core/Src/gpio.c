@@ -93,14 +93,14 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 				{
 					s_Rota_puls++;  //主绕线机圈数脉冲加
 					s_centCoils ++;
-					if(s_centCoils >=103)  //主绕线机绕过0.1圈
+					if(s_centCoils >=20)  //主绕线机绕过0.1圈
 					 {
 						 s_centCoils=0; 
 					   s_NumberOfCoils +=1; //圈数+0.1	
 						 g_page0Infos.NumberOfCoils_data.isNewData=1;
 	           g_page0Infos.NumberOfCoils_data.iDATA = s_NumberOfCoils;
 						}
-					if(s_Rota_puls >=1024)  //主绕线机绕过一圈
+					if(s_Rota_puls >=200)  //主绕线机绕过一圈
 					 {
 						  s_Rota_puls=0; 					 	
 							if(F_LDong == SET)  //联动状态	

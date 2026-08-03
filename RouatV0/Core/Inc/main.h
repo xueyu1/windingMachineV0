@@ -43,6 +43,16 @@ extern "C" {
 #define QB_DIR(n)              (n?  HAL_GPIO_WritePin(GPIOC,GPIO_PIN_8,GPIO_PIN_SET)  : HAL_GPIO_WritePin(GPIOC,GPIO_PIN_8,GPIO_PIN_RESET));  //PC8
 #define QB_WORKON(n)           (n?  HAL_GPIO_WritePin(GPIOC,GPIO_PIN_9,GPIO_PIN_SET)  : HAL_GPIO_WritePin(GPIOC,GPIO_PIN_9,GPIO_PIN_RESET));  //PC9
 	 
+#define SIEMENS_VFD_ADDR                 ((uint8_t)0x40)
+#define MODBUS_HOLDING_REG_ADDR(reg)     ((uint16_t)((reg) - 40000U))
+#define SIEMENS_REG_CONTROL_WORD         MODBUS_HOLDING_REG_ADDR(40099U)
+#define SIEMENS_REG_SPEED_SETPOINT       MODBUS_HOLDING_REG_ADDR(40100U)
+#define SIEMENS_STW1_FAULT_ACK           ((uint16_t)0x04FF)
+#define SIEMENS_STW1_STOP                ((uint16_t)0x047E)
+#define SIEMENS_STW1_FORWARD             ((uint16_t)0x047F)
+#define SIEMENS_STW1_REVERSE             ((uint16_t)0x0C7F)
+#define SIEMENS_SPEED_25_PERCENT         ((uint16_t)0x1000)
+#define SIEMENS_SPEED_100_PERCENT        ((uint16_t)0x4000)
 
 /* USER CODE END ET */
 
@@ -107,6 +117,9 @@ void BMQ_PRO(void);
 void Write_VoutData(void);
 void GP8403_INI(void); 	
 void MainRoat_data_send(uint8_t comdata ,uint16_t HDReg , uint16_t RegData);
+void MainRoat_data_send2(uint16_t HDReg, uint16_t RegData1, uint16_t RegData2);
+void MainRoat_SiemensInit(void);
+void MainRoat_RefreshCommand(void);
 void Main_Contrl(void);
 
 extern void Read_IOinput(void);
@@ -116,6 +129,9 @@ extern void BMQ_PRO(void);
 extern void Write_VoutData(void);
 extern void GP8403_INI(void); 
 extern void MainRoat_data_send(uint8_t comdata ,uint16_t HDReg , uint16_t RegData);
+extern void MainRoat_data_send2(uint16_t HDReg, uint16_t RegData1, uint16_t RegData2);
+extern void MainRoat_SiemensInit(void);
+extern void MainRoat_RefreshCommand(void);
 extern void Main_Contrl(void);
 
 /* USER CODE END EFP */
@@ -164,6 +180,8 @@ extern volatile uint32_t s_DownWardRevValue;
 
 extern volatile uint32_t s_NumberOfCoils;
 extern volatile uint32_t s_centCoils;
+extern volatile uint16_t s_MainRoatControlWord;
+extern volatile uint16_t s_MainRoatSpeedSetpoint;
 
 extern volatile uint16_t  temp_EC1_data;
 extern volatile uint16_t  temp_EC2_data;

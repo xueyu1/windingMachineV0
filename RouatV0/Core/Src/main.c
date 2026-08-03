@@ -64,6 +64,8 @@ volatile uint32_t s_DownWardRevValue;
 
 volatile uint32_t s_NumberOfCoils;
 volatile uint32_t s_centCoils;
+volatile uint16_t s_MainRoatControlWord;
+volatile uint16_t s_MainRoatSpeedSetpoint;
 
 volatile uint16_t s_Rota_circle_num;
 volatile uint16_t s_PX_circle_num;
@@ -169,6 +171,7 @@ int main(void)
 	START_NEW = 0;
 	gTimer_xms = 2;
 	GP8403_INI(); 
+	MainRoat_SiemensInit();
 	s_Rota_circle_num = 0;
 	s_PX_circle_num = 3;
 	s_PX_MAX_data =9000000;   //设置排线最大距离脉冲数
@@ -220,9 +223,11 @@ void Main_Contrl(void)
 	 {
 	   if(My_key.Key_Infos == ZhuraoStop)
 		  {			 		 
-				MainRoat_data_send(0x06 , 0x2000 , 0x0001);	//停止主绕电机
+				s_MainRoatControlWord = SIEMENS_STW1_STOP;
+				MainRoat_data_send(0x06, SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord);	//停止主绕电机
 				osDelay(200);
-				MainRoat_data_send(0x06 , 0x2000 , 0x0001);	//停止主绕电机
+				s_MainRoatControlWord = SIEMENS_STW1_STOP;
+				MainRoat_data_send(0x06, SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord);	//停止主绕电机
 				F_ZhuraoWork = RESET;         //主绕电机停止工作标志
 				g_page0Infos.WindMachWorkSt_data.isNewData=1;
 				g_page0Infos.WindMachWorkSt_data.iDATA=1;     //主绕电机停止 				
@@ -239,7 +244,8 @@ void Main_Contrl(void)
 				g_page0Infos.WindMachWorkSt_data.iDATA=0;    //主绕电机工作 
 				g_page0Infos.WindMachRunDir_data.isNewData=1;
 				g_page0Infos.WindMachRunDir_data.iDATA=1;  
-				MainRoat_data_send(0x06 ,0x2000 , 0x0022);	//主绕电机反转
+				s_MainRoatControlWord = SIEMENS_STW1_REVERSE;
+				MainRoat_data_send2(SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord, s_MainRoatSpeedSetpoint);	//主绕电机反转
 				F_ZhuraoWork = SET;         //设置主绕电机工作标志	
 				while(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4) == GPIO_PIN_RESET)
 					{
@@ -249,13 +255,16 @@ void Main_Contrl(void)
 			 }
 	   else if(My_key.Key_Infos == ZhuraoForward)
 		  {		 				
-				F_ZhuraoDir = SET; //设置主绕电机正转标志
+				F_ZhuraoDir = SET
+				
+				; //设置主绕电机正转标志
 				g_page0Infos.WindMachWorkSt_data.isNewData=1;
 				g_page0Infos.WindMachWorkSt_data.iDATA=0;     //主绕电机工作 
 				g_page0Infos.WindMachRunDir_data.isNewData=1;
 				g_page0Infos.WindMachRunDir_data.iDATA=0;  
 				F_ZhuraoWork = SET;         //设置主绕电机工作标志 
-				MainRoat_data_send(0x06 ,0x2000 , 0x0012);	//主绕电机正转			
+				s_MainRoatControlWord = SIEMENS_STW1_FORWARD;
+				MainRoat_data_send2(SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord, s_MainRoatSpeedSetpoint);	//主绕电机正转			
 				while(HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_1) == GPIO_PIN_RESET)
 					{
 						 __HAL_IWDG_RELOAD_COUNTER(&hiwdg);
@@ -354,41 +363,7 @@ void Main_Contrl(void)
 		   My_key.Key_Infos = NOKEY;
        My_key.Key_down = RESET;			
 	   }
-//   //***********************************************************************	
-//	 if(F_SifuWork == SET)
-//		 {
-//			 if(gTimer_PX >2000)  //伺服电机工作过程中如果2秒内没有排线机编码器信号
-//			  {		
-//					F_SifuWork = RESET;         //停止伺服电机  
-//					SiFu_PulsOUT(1);
-//					g_page0Infos.DISP6_data.isNewData=1;
-//					g_page0Infos.DISP6_data.iDATA=1;     //显示伺服电机停止
-//					g_page0Infos.SifuGZ_data.isNewData=1;
-//					g_page0Infos.SifuGZ_data.iDATA=1;     //显示伺服电机故障		
-//				  } 
-//			}
-//	 else
-//	  {
-//	    gTimer_PX =0;
-//	    }
-//	 if(F_ZhuraoWork == SET)
-//		 {
-//			 if(gTimer_Rota >2000) //主绕电机工作过程中如果2秒内没有绕线机编码器信号
-//			  {							
-//						MainRoat_data_send(0x06 , 0x2000 , 0x0001);	//停止主绕电机
-//					  osDelay(200);
-//						MainRoat_data_send(0x06 , 0x2000 , 0x0001);	//停止主绕电机
-//						F_ZhuraoWork = RESET;         //主绕电机停止工作标志
-//						g_page0Infos.DISP4_data.isNewData=1;
-//						g_page0Infos.DISP4_data.iDATA=1;     //主绕电机停止  
-//					  g_page0Infos.RotaGZ_data.isNewData=1;
-//					  g_page0Infos.RotaGZ_data.iDATA=1;     //显示大盘电机故障		
-//				   } 
-//			  }
-//	 else
-//	  {
-//	    gTimer_Rota =0;
-//	    }
+//   Old encoder timeout stop logic is disabled.
    //***********************************************************************	
  }   
 //***********************************************************************	
@@ -501,9 +476,11 @@ void Read_IOinput(void)
 						//************************************************************ 
 						if(F_ZhuraoWork == SET)
 						 {					
-								MainRoat_data_send(0x06 , 0x2000 , 0x0001);	//停止主绕电机
+								s_MainRoatControlWord = SIEMENS_STW1_STOP;
+								MainRoat_data_send(0x06, SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord);	//停止主绕电机
 								osDelay(200);
-								MainRoat_data_send(0x06 , 0x2000 , 0x0001);	//停止主绕电机
+								s_MainRoatControlWord = SIEMENS_STW1_STOP;
+								MainRoat_data_send(0x06, SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord);	//停止主绕电机
 								F_ZhuraoWork = RESET;         //主绕电机停止工作标志
 								g_page0Infos.WindMachWorkSt_data.isNewData=1;
 								g_page0Infos.WindMachWorkSt_data.iDATA=1;     //主绕电机停止 	
@@ -542,9 +519,11 @@ void Read_IOinput(void)
 						//************************************************************ 
 						if(F_ZhuraoWork == SET)
 						 {					
-								MainRoat_data_send(0x06 , 0x2000 , 0x0001);	//停止主绕电机
+								s_MainRoatControlWord = SIEMENS_STW1_STOP;
+								MainRoat_data_send(0x06, SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord);	//停止主绕电机
 								osDelay(200);
-								MainRoat_data_send(0x06 , 0x2000 , 0x0001);	//停止主绕电机
+								s_MainRoatControlWord = SIEMENS_STW1_STOP;
+								MainRoat_data_send(0x06, SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord);	//停止主绕电机
 								F_ZhuraoWork = RESET;         //主绕电机停止工作标志
 								g_page0Infos.WindMachWorkSt_data.isNewData=1;
 								g_page0Infos.WindMachWorkSt_data.iDATA=1;     //主绕电机停止 	
@@ -616,6 +595,7 @@ void Read_IOinput(void)
 	  if(HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_13)  == GPIO_PIN_RESET)
 		 {  		
         s_NumberOfCoils = 0;
+		s_centCoils = 0;
 		    }
 	   }	  
   //***************************************************
@@ -623,9 +603,8 @@ void Read_IOinput(void)
 //************************************************************************************
 void MainRoat_data_send(uint8_t comdata ,uint16_t HDReg , uint16_t RegData)
 {      
-	uint16_t temp,temp1,i;
 	uint8_t COUNT=0;     
-	g_USART2_Info.Tstream[COUNT]=0x01;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=SIEMENS_VFD_ADDR;COUNT+=1;
 	g_USART2_Info.Tstream[COUNT]=comdata;COUNT+=1;		
 	g_USART2_Info.Tstream[COUNT]= HDReg>>8;COUNT+=1;
 	g_USART2_Info.Tstream[COUNT]= HDReg &0x00ff;COUNT+=1;	
@@ -636,6 +615,54 @@ void MainRoat_data_send(uint8_t comdata ,uint16_t HDReg , uint16_t RegData)
 	g_USART2_Info.Tstream[COUNT]=g_USART2_Info.tempcksum&0x00ff;COUNT+=1;
 	HAL_UART_Transmit(&huart2,(uint8_t*)g_USART2_Info.Tstream,COUNT,600);	
  }   
+//***********************************************************************	
+void MainRoat_data_send2(uint16_t HDReg, uint16_t RegData1, uint16_t RegData2)
+{
+	uint8_t COUNT=0;
+	g_USART2_Info.Tstream[COUNT]=SIEMENS_VFD_ADDR;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=0x10;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=HDReg>>8;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=HDReg & 0x00ff;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=0x00;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=0x02;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=0x04;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=RegData1>>8;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=RegData1 & 0x00ff;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=RegData2>>8;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=RegData2 & 0x00ff;COUNT+=1;
+	g_USART2_Info.tempcksum = cup_ComCrc16(g_USART2_Info.Tstream,COUNT);
+	g_USART2_Info.Tstream[COUNT]=g_USART2_Info.tempcksum>>8;COUNT+=1;
+	g_USART2_Info.Tstream[COUNT]=g_USART2_Info.tempcksum&0x00ff;COUNT+=1;
+	HAL_UART_Transmit(&huart2,(uint8_t*)g_USART2_Info.Tstream,COUNT,600);
+}
+//***********************************************************************	
+//***********************************************************************	
+static uint16_t MainRoat_SpeedPercentToSetpoint(uint16_t knobValue)
+{
+	if(knobValue > 100U)
+	{
+		knobValue = 100U;
+	}
+	return (uint16_t)(((uint32_t)knobValue * SIEMENS_SPEED_25_PERCENT) / 100U);
+}
+//***********************************************************************	
+void MainRoat_SiemensInit(void)
+{
+	s_MainRoatControlWord = SIEMENS_STW1_STOP;
+	s_MainRoatSpeedSetpoint = MainRoat_SpeedPercentToSetpoint(g_EC1_Info.EC11_data);
+	MainRoat_data_send(0x06, SIEMENS_REG_CONTROL_WORD, SIEMENS_STW1_FAULT_ACK);
+	HAL_Delay(100);
+	MainRoat_data_send(0x06, SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord);
+	HAL_Delay(100);
+	MainRoat_data_send(0x06, SIEMENS_REG_SPEED_SETPOINT, s_MainRoatSpeedSetpoint);
+}
+//***********************************************************************	
+void MainRoat_RefreshCommand(void)
+{
+	MainRoat_data_send(0x06, SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord);
+	osDelay(5);
+	MainRoat_data_send(0x06, SIEMENS_REG_SPEED_SETPOINT, s_MainRoatSpeedSetpoint);
+}
 //***********************************************************************	
 void Write_VoutData(void) 
 {  	//*****************************************************************************
@@ -689,8 +716,16 @@ void BMQ_PRO(void)
 			temp_EC1_data = g_EC1_Info.EC11_data;
 			g_page0Infos.WindingSpeed_data.isNewData=1;
 			g_page0Infos.WindingSpeed_data.iDATA= g_EC1_Info.EC11_data;
-			d = g_EC1_Info.EC11_data*10;
-			MainRoat_data_send(0x06 ,0x2001 , d);	  //设置大盘速度	
+			d = MainRoat_SpeedPercentToSetpoint(g_EC1_Info.EC11_data);
+			s_MainRoatSpeedSetpoint = d;
+			if(F_ZhuraoWork == SET)
+			{
+				MainRoat_data_send2(SIEMENS_REG_CONTROL_WORD, s_MainRoatControlWord, s_MainRoatSpeedSetpoint);
+			}
+			else
+			{
+				MainRoat_data_send(0x06, SIEMENS_REG_SPEED_SETPOINT, s_MainRoatSpeedSetpoint);
+			}	  //设置大盘速度	
 		 }	
 	//*****************************************************************************
 	if(temp_EC2_data != g_EC2_Info.EC11_data)  	

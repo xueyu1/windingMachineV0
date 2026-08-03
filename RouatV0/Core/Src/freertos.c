@@ -69,6 +69,13 @@ const osThreadAttr_t myTask_SFCRT_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
+/* Definitions for myTask_VFD */
+osThreadId_t myTask_VFDHandle;
+const osThreadAttr_t myTask_VFD_attributes = {
+  .name = "myTask_VFD",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
 /* Definitions for myQueue01 */
 osMessageQueueId_t myQueue01Handle;
 const osMessageQueueAttr_t myQueue01_attributes = {
@@ -83,6 +90,7 @@ const osMessageQueueAttr_t myQueue01_attributes = {
 void StartDefaultTask(void *argument);
 void Start_APP_Disply(void *argument);
 void Start_APP_SFCRT(void *argument);
+void Start_APP_VFD(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -125,6 +133,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of myTask_SFCRT */
   myTask_SFCRTHandle = osThreadNew(Start_APP_SFCRT, NULL, &myTask_SFCRT_attributes);
+
+  /* creation of myTask_VFD */
+  myTask_VFDHandle = osThreadNew(Start_APP_VFD, NULL, &myTask_VFD_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -203,7 +214,6 @@ void Start_APP_Disply(void *argument)
 void Start_APP_SFCRT(void *argument)
 {
   /* USER CODE BEGIN Start_APP_SFCRT */
-	volatile uint16_t m;
   /* Infinite loop */
   for(;;)
   {
@@ -213,6 +223,26 @@ void Start_APP_SFCRT(void *argument)
 	  Main_Contrl();
    }
   /* USER CODE END Start_APP_SFCRT */
+}
+
+/* USER CODE BEGIN Header_Start_APP_VFD */
+/**
+* @brief Function implementing the myTask_VFD thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Start_APP_VFD */
+void Start_APP_VFD(void *argument)
+{
+  /* USER CODE BEGIN Start_APP_VFD */
+  osDelay(300);
+  /* Infinite loop */
+  for(;;)
+  {
+	  MainRoat_RefreshCommand();
+	  osDelay(40);
+  }
+  /* USER CODE END Start_APP_VFD */
 }
 
 /* Private application code --------------------------------------------------*/
